@@ -12,12 +12,12 @@ Ce script a été développé pour extraire la **date de création d'origine** d
 
 - ✅ Lit le `creation_time` depuis le box `mvhd` (movie header) ou `mdhd` (media header)
 - ✅ Fallback : scanne le payload `mdat` pour trouver un timestamp epoch 1904 valide
-- ✅ Format de sortie : `_YYYY MM DD HHhMM` (ex: `_2026 03 27 21h25`)
+- ✅ Format de sortie : `YYYY MM DD HHhMM` + nom original (ex: `2026 03 27 21h25 fichier 1.m4a`)
 - ✅ Conserve les espaces dans le nom de fichier original
 - ✅ Gestion des collisions (suffixe `_1`, `_2`…)
 - ✅ Mode `--dry-run` pour prévisualiser sans renommer
 - ✅ Récursif par défaut (option `--no-recursive`)
-- ✅ Détection des fichiers déjà renommés (ignore ceux ayant déjà le timestamp)
+- ✅ Détection des fichiers déjà renommés (ignore ceux ayant déjà le timestamp en préfixe)
 - ✅ Encodage robuste pour noms de fichiers avec caractères spéciaux
 
 ## Installation
@@ -55,8 +55,8 @@ fichier 2.m4a
 
 **Après :**
 ```
-fichier 1_2026 12 16 11h13.m4a
-fichier 2_2026 03 27 21h25.m4a
+2026 12 16 11h13 fichier 1.m4a
+2026 03 27 21h25 fichier 2.m4a
 ```
 
 ## Schéma de fonctionnement
@@ -75,8 +75,8 @@ flowchart TD
     I --> J{Valide epoch 1904<br/>3.5B - 4.2B ?}
     J -->|Oui| E
     J -->|Non| K[❌ Aucun timestamp trouvé]
-    E --> L[Format _YYYY MM DD HHhMM]
-    L --> M[Renommer : nom_original_timestamp.ext]
+    E --> L[Format YYYY MM DD HHhMM]
+    L --> M[Renommer : timestamp + nom_original.ext]
     M --> N{Collision ?}
     N -->|Oui| O[Ajouter _1, _2...]
     N -->|Non| P[✅ Fini]

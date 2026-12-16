@@ -36,17 +36,17 @@ def epoch1904_to_datetime(epoch1904: int) -> datetime:
 
 
 def format_timestamp(dt: datetime) -> str:
-    """Formate le datetime en _YYYY MM DD HHhMM."""
-    return dt.strftime("_%Y %m %d %Hh%M")
+    """Formate le datetime en YYYY MM DD HHhMM."""
+    return dt.strftime("%Y %m %d %Hh%M")
 
 
-# Pattern pour détecter un timestamp déjà présent dans le nom: _YYYY MM DD HHhMM
-TIMESTAMP_PATTERN = re.compile(r"_\d{4} \d{2} \d{2} \d{2}h\d{2}$")
+# Pattern pour détecter un timestamp déjà présent au début du nom: YYYY MM DD HHhMM
+TIMESTAMP_PATTERN = re.compile(r"^\d{4} \d{2} \d{2} \d{2}h\d{2} ")
 
 
-def has_timestamp_suffix(stem: str) -> bool:
-    """Vérifie si le nom de fichier (sans extension) se termine déjà par _YYYY MM DD HH-MM-SS."""
-    return bool(TIMESTAMP_PATTERN.search(stem))
+def has_timestamp_prefix(stem: str) -> bool:
+    """Vérifie si le nom de fichier (sans extension) commence déjà par YYYY MM DD HHhMM."""
+    return bool(TIMESTAMP_PATTERN.match(stem))
 
 
 def read_u32_be(data: bytes, offset: int) -> int:
@@ -242,7 +242,7 @@ def process_directory(root_dir: Path, dry_run: bool, recursive: bool) -> Tuple[i
             print(f"Traitement: {safe_name} (chemin avec caracteres speciaux)")
 
         # Vérifier si le fichier a déjà un timestamp dans son nom
-        if has_timestamp_suffix(filepath.stem):
+        if has_timestamp_prefix(filepath.stem):
             print(f"  -> Deja au bon format (timestamp detecte dans le nom)")
             continue
 
@@ -255,10 +255,10 @@ def process_directory(root_dir: Path, dry_run: bool, recursive: bool) -> Tuple[i
         dt = epoch1904_to_datetime(epoch1904)
         timestamp_str = format_timestamp(dt)
 
-        # Construire le nouveau nom (garder les espaces, ajouter timestamp)
+        # Construire le nouveau nom : timestamp + " " + nom_original
         stem = filepath.stem
         suffix = filepath.suffix
-        new_stem = f"{stem}{timestamp_str}"
+        new_stem = f"{timestamp_str} {stem}"
         new_path = get_unique_filename(filepath.parent, new_stem, suffix, existing_files)
 
         def safe_print(s: str) -> str:
