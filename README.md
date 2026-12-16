@@ -43,14 +43,37 @@ python rename_audio_by_timestamp.py --help
 
 **Avant :**
 ```
-Rue_du_Bout_du_Bois_195.m4a
-mars2026.m4a
+fichier 1.m4a
+fichier 2.m4a
 ```
 
 **Après :**
 ```
-Rue_du_Bout_du_Bois_195_2026 12 16 11h13.m4a
-mars2026_2026 03 27 21h25.m4a
+fichier 1_2026 12 16 11h13.m4a
+fichier 2_2026 03 27 21h25.m4a
+```
+
+## Schéma de fonctionnement
+
+```mermaid
+flowchart TD
+    A[Fichier audio MP4/M4A/MOV] --> B{Parser boxes MP4}
+    B --> C[Box mvhd<br/>Movie Header]
+    C --> D{creation_time<br/>epoch 1904 ?}
+    D -->|Oui| E[Convertir epoch 1904 → UTC]
+    D -->|Non| F[Box mdhd<br/>Media Header]
+    F --> G{creation_time<br/>epoch 1904 ?}
+    G -->|Oui| E
+    G -->|Non| H[Box mdat<br/>Media Data]
+    H --> I[Scanner payload<br/>32-bit big-endian]
+    I --> J{Valide epoch 1904<br/>3.5B - 4.2B ?}
+    J -->|Oui| E
+    J -->|Non| K[❌ Aucun timestamp trouvé]
+    E --> L[Format _YYYY MM DD HHhMM]
+    L --> M[Renommer : nom_original_timestamp.ext]
+    M --> N{Collision ?}
+    N -->|Oui| O[Ajouter _1, _2...]
+    N -->|Non| P[✅ Fini]
 ```
 
 ## Prérequis
