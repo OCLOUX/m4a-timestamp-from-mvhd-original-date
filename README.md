@@ -1,6 +1,12 @@
-# M4A Timestamp from Mvhd — Original Date
+# M4A Timestamp from Mvhd - find Original Date
 
 Renomme les fichiers audio/vidéo (M4A, MP4, MOV, MP3, etc.) en ajoutant la **date de création originale** extraite des métadonnées du conteneur MP4 (box `mvhd`/`mdhd` — epoch 1904).
+
+## À propos
+
+Ce script a été développé pour extraire la **date de création d'origine** des fichiers audio/vidéo au format MP4/M4A/MOV. Contrairement aux dates de fichier système (création/modification OS) qui changent lors des copies, la date stockée dans le conteneur MP4 (box `mvhd` — Movie Header) reste intacte et reflète la véritable date d'enregistrement.
+
+> **Source :** Développé dans le cadre des outils partagés sur [www.cloux.net](https://www.cloux.net)
 
 ## Fonctionnalités
 
